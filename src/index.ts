@@ -123,6 +123,9 @@ export function apply(ctx: Context, config: Config) {
     const text = session.content?.trim()
     if (!text) return next()
 
+    const userId = session.userId ?? ''
+    if (!userId) return next()
+
     // Check if the text matches any keyword
     let matchedResponse: string | undefined
     for (const [keyword, response] of keywordMap) {
@@ -136,7 +139,6 @@ export function apply(ctx: Context, config: Config) {
 
     // Check cooldown
     if (config.interval > 0) {
-      const userId = session.userId
       const now = Date.now()
       const last = cooldowns.get(userId)
       if (last && now - last < config.interval * 1000) {
@@ -146,8 +148,7 @@ export function apply(ctx: Context, config: Config) {
     }
 
     const userName =
-      session.username ?? session.author?.nickname ?? session.author?.name ?? session.userId
-    const userId = session.userId
+      session.username ?? session.author?.nickname ?? session.author?.name ?? userId
 
     const segments = renderResponse(matchedResponse, userName, userId)
 
