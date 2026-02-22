@@ -8,6 +8,7 @@
 
 - 自定义关键词触发自动回复
 - 支持多个关键词映射到同一条回复（英文逗号分隔）
+- **多个回复选项随机选择**：每个规则的响应可以是字符串或字符串数组，如果是数组将等概率随机选择其中一个
 - 支持变量替换：
   - `{name}` — 用户昵称
   - `{id}` — 用户 ID
@@ -34,7 +35,7 @@ npm install koishi-plugin-custom-ping
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
 | `keywords` | `string` | 接收信息（关键词），多个关键词用英文逗号 `,` 分隔 |
-| `response` | `string` | 返回信息，支持 `{name}`、`{id}`、`{image:"path"}` 变量 |
+| `response` | `string \| string[]` | 返回信息（可以是单个字符串或字符串数组），支持 `{name}`、`{id}`、`{image:"path"}` 变量 |
 
 ### 配置示例
 
@@ -43,10 +44,22 @@ plugins:
   custom-ping:
     interval: 5
     rules:
+      # 单个回复
       - keywords: "你好,hello,hi"
         response: "你好呀 {name}！欢迎！"
+      
+      # 多个回复，随机选择其一
+      - keywords: "晚安,晚安"
+        response:
+          - "晚安 {name}，睡眠愉快！"
+          - "晚安呀，{name}，明天见！"
+          - "好梦，{name}！💤"
+      
+      # 变量用法
       - keywords: "我是谁"
         response: "你是 {name}，ID 为 {id}"
+      
+      # 图片用法
       - keywords: "logo"
         response: "这是我们的 logo：{image:\"./assets/logo.png\"}"
 ```
@@ -54,3 +67,4 @@ plugins:
 ## 许可证
 
 MIT
+

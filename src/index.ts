@@ -6,7 +6,7 @@ export const name = 'custom-ping'
 
 export interface PingRule {
   keywords: string
-  response: string
+  response: string | string[]
 }
 
 export interface Config {
@@ -24,10 +24,13 @@ export const Config: Schema<Config> = Schema.object({
       keywords: Schema.string()
         .required()
         .description('接收信息（关键词），多个关键词用英文逗号分隔。'),
-      response: Schema.string()
+      response: Schema.union([
+        Schema.string(),
+        Schema.array(Schema.string()),
+      ])
         .required()
         .description(
-          '返回信息。支持变量：{name} 用户昵称、{id} 用户 ID、{image:"path/to/image"} 发送图片。',
+          '返回信息。支持字符串或字符串数组（将从数组中随机选择一个）。支持变量：{name} 用户昵称、{id} 用户 ID、{image:"path/to/image"} 发送图片。',
         ),
     }),
   )
@@ -104,8 +107,8 @@ export function apply(ctx: Context, config: Config) {
   // Per-user cooldown tracking: Map<userId, lastTriggerTime>
   const cooldowns = new Map<string, number>()
 
-  // Build a lookup structure: keyword -> response template
-  const keywordMap = new Map<string, string>()
+  // Build a lookup structure: keyword -> response template(s)
+  const keywordMap = new Map<string, string | string[]>()
 
   for (const rule of config.rules) {
     const keywords = rule.keywords
@@ -127,7 +130,7 @@ export function apply(ctx: Context, config: Config) {
     if (!userId) return next()
 
     // Check if the text matches any keyword
-    let matchedResponse: string | undefined
+    let matchedResponse: string | string[] | undefined
     for (const [keyword, response] of keywordMap) {
       if (text === keyword) {
         matchedResponse = response
@@ -136,6 +139,14 @@ export function apply(ctx: Context, config: Config) {
     }
 
     if (!matchedResponse) return next()
+
+    // If response is an array, randomly select one
+    let selectedResponse: string
+    if (Array.isArray(matchedResponse)) {
+      selectedResponse = matchedResponse[Math.floor(Math.random() * matchedResponse.length)]
+    } else {
+      selectedResponse = matchedResponse
+    }
 
     // Check cooldown
     if (config.interval > 0) {
@@ -150,7 +161,7 @@ export function apply(ctx: Context, config: Config) {
     const userName =
       session.username ?? session.author?.nickname ?? session.author?.name ?? userId
 
-    const segments = renderResponse(matchedResponse, userName, userId)
+    const segments = renderResponse(selectedResponse, userName, userId)
 
     // Build response: join text segments and element segments
     return segments
