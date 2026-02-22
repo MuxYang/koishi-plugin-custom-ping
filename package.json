@@ -1,0 +1,46 @@
+{
+  "name": "koishi-plugin-custom-ping",
+  "version": "1.0.0",
+  "description": "可以自定义的ping插件",
+  "main": "lib/index.js",
+  "types": "lib/index.d.ts",
+  "type": "commonjs",
+  "scripts": {
+    "build": "tsc"
+  },
+  "keywords": [
+    "koishi",
+    "plugin",
+    "ping",
+    "keyword",
+    "auto-reply",
+    "chatbot"
+  ],
+  "author": "MuxYang <tlnkmc.b@gmail.com>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MuxYang/koishi-plugin-custom-ping.git"
+  },
+  "bugs": {
+    "url": "https://github.com/MuxYang/koishi-plugin-custom-ping/issues"
+  },
+  "homepage": "https://github.com/MuxYang/koishi-plugin-custom-ping#readme",
+  "files": [
+    "lib",
+    "src"
+  ],
+  "koishi": {
+    "description": {
+      "en": "Detect keywords and reply with user-configured messages",
+      "zh-CN": "可以自定义的ping插件"
+    }
+  },
+  "peerDependencies": {
+    "koishi": "^4.17.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.0.0",
+    "koishi": "^4.17.0"
+  }
+}
